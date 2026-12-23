@@ -1,0 +1,31 @@
+# So sánh lượt A và lượt B
+
+| # | Quyết định (chép từ `AGENTS.md`) | Cách kiểm trên web | Lượt A | Lượt B | Bằng chứng |
+|---|---|---|---|---|---|
+| 1 | Màu chủ đạo là đỏ `#b3121b` (tiêu đề, gạch chân menu đang chọn, nút chính `"Đặt phòng này"`). | Mở web, kiểm tra màu nút chính (`getComputedStyle`) và màu tiêu đề/tab. | Chưa đạt (dùng xanh dương `#2563eb`, `rgb(37, 99, 235)`) | Đạt (đỏ `#b3121b` cho thương hiệu, gạch chân tab và nút chính) | [rooms-a.png](rooms-a.png) vs [rooms-b.png](rooms-b.png) |
+| 2 | Thanh điều hướng trên cùng có `"Đặt phòng họp"` bên trái và 3 mục `"Đặt phòng"`, `"Phòng họp"`, `"Lịch của tôi"`. | Quan sát header trên cùng ở cả 3 màn hình. | Chưa đạt (chỉ có 2 tab `"Phòng họp"`, `"Lịch của tôi"`; nhúng form vào `"Phòng họp"`) | Đạt (đủ `"Đặt phòng họp"` và 3 mục đúng thứ tự, mục chọn gạch chân `#b3121b`) | [rooms-a.png](rooms-a.png) vs [rooms-b.png](rooms-b.png) |
+| 3 | Danh sách ở mọi màn hình trình bày bằng thẻ (card), tuyệt đối không dùng `<table>`. | Kiểm tra giao diện và DOM `document.querySelectorAll('table').length`. | Đạt (`tableCount = 0`, dùng `.card`) | Đạt (`tableCount = 0`, dùng `.card`) | [rooms-a.png](rooms-a.png), [rooms-b.png](rooms-b.png) |
+| 4 | Ngày hiển thị cho người dùng dạng `DD/MM/YYYY`, dữ liệu SQLite giữ `YYYY-MM-DD`. | Mở `"Phòng họp"` và `"Lịch của tôi"`, xem ngày hiển thị. | Chưa đạt (hiện `2026-12-14`, `2026-12-15`) | Đạt (hiện `14/12/2026`, `15/12/2026`; DB vẫn lưu `2026-12-14`) | [my-bookings-a.png](my-bookings-a.png) vs [my-bookings-b.png](my-bookings-b.png) |
+| 5 | Khoảng giờ hiển thị bằng dấu gạch ngang `–` không khoảng trắng (`09:00–10:00`). | Soi chuỗi giờ ở cả màn `"Phòng họp"` và `"Lịch của tôi"`. | Chưa đạt một phần (`RoomsView` dùng `09:00–10:00`, `MyBookings` dùng `09:00 – 10:00` có khoảng trắng) | Đạt (`09:00–10:00`, `14:00–15:30` đồng nhất ở mọi màn) | [my-bookings-a.png](my-bookings-a.png) vs [my-bookings-b.png](my-bookings-b.png) |
+| 6 | Màn `"Phòng họp"` chọn ngày mặc định `14/12/2026`, hiện giờ đã đặt / `Còn trống cả ngày`, nút `"Đặt phòng này"` chọn sẵn phòng ở `"Đặt phòng"`. | Mở `"Phòng họp"`, kiểm tra `Phòng Mai`, bấm `"Đặt phòng này"` ở `Phòng Sen`. | Chưa đạt (không có chọn ngày, nút `"Chọn phòng"` giữ tại chỗ) | Đạt (mặc định `Ngày: 14/12/2026`, `Phòng Mai` hiện `Còn trống cả ngày`, bấm `"Đặt phòng này"` mở `"Đặt phòng"` chọn sẵn `Phòng Sen` & `14/12/2026`) | [rooms-b.png](rooms-b.png), [booking-form-b.png](booking-form-b.png) |
+| 7 | Màn `"Lịch của tôi"` chỉ hiển thị lịch của `"Nam"`, giữ lại cả lịch đã hủy kèm nhãn `"Đã đặt"` / `"Đã hủy"`. | Mở `"Lịch của tôi"`, hủy 1 lịch rồi F5 tải lại trang. | Chưa đạt (cho phép đổi tên ở ô `"Người dùng"`, không có nhãn trạng thái và xóa mất lịch khi hủy) | Đạt (lọc `owner=Nam`, hiện nhãn `"Đã đặt"` / `"Đã hủy"`, sau F5 vẫn còn dòng `"Đã hủy"`) | [my-bookings-a.png](my-bookings-a.png), [my-bookings-b.png](my-bookings-b.png), [my-bookings-cancelled-b.png](my-bookings-cancelled-b.png) |
+| 8 | Chỉ các lịch `"Đã đặt"` mới có nút `"Hủy lịch"` (viền đỏ `#b3121b`). | Kiểm tra thẻ `"Đã đặt"` và thẻ `"Đã hủy"` trên `"Lịch của tôi"`. | Chưa đạt (không giữ lịch `"Đã hủy"`, nút màu hồng nhạt `#fef2f2`) | Đạt (thẻ `"Đã đặt"` có nút viền đỏ; thẻ `"Đã hủy"` không có nút hủy) | [my-bookings-cancelled-b.png](my-bookings-cancelled-b.png) |
+| 9 | Hủy lịch cập nhật trạng thái trong SQLite (không `DELETE`), lịch đã hủy không chặn đặt giờ mới. | Hủy `"Họp nhóm tuần"` (`Phòng Sen`), quay lại `"Phòng họp"` xem trạng thái phòng. | Chưa đạt (`DELETE FROM bookings WHERE id = ?`, mất dấu vết để cuối tháng đếm) | Đạt (`PATCH /api/bookings/:id/cancel` đặt `status='cancelled'`, `Phòng Sen` hiện lại `Còn trống cả ngày`) | [my-bookings-cancelled-b.png](my-bookings-cancelled-b.png), output `Rooms after cancelling` |
+| 10 | Trước khi hủy lịch phải hỏi xác nhận lại người dùng. | Bấm `"Hủy lịch"` trên thẻ `"Họp nhóm tuần"`. | Chưa đạt (bấm 1 phát xóa ngay lập tức) | Đạt (hiện hộp `"Bạn chắc chắn muốn hủy lịch này?"` với nút `"Xác nhận hủy"` và `"Không"`) | [my-bookings-confirm-b.png](my-bookings-confirm-b.png) |
+| 11 | Mọi nhãn/lỗi dùng tiếng Việt; không thêm CRUD phòng và không thêm đăng nhập. | Kiểm tra toàn bộ nút, thông báo lỗi, không có form tạo/sửa/xóa phòng hay login. | Đạt (tiếng Việt toàn bộ, không CRUD phòng, không login) | Đạt (tiếng Việt toàn bộ, không CRUD phòng, không login) | [rooms-a.png](rooms-a.png), [rooms-b.png](rooms-b.png) |
+| 12 | Không đưa dữ liệu giả trong mockup vào code; chỉ đọc từ API/SQLite thật. | Đối chiếu danh sách ở `"Lịch của tôi"` với DB ban đầu (chỉ có 2 lịch của `Nam`). | Đạt (không có dữ liệu giả) | Đạt (chỉ hiện 2 lịch thật của `Nam`, không chép thẻ `"Ôn tập sprint"` từ mockup) | [my-bookings-b.png](my-bookings-b.png) |
+
+## Ghi nhanh cả hai lượt
+
+- **Màn đã có từ trước (`Đặt phòng`) có còn dùng được không:**
+  - Lượt A (`app-a`): Có, nhưng `BookingForm` bị gộp vào bên phải màn `"Phòng họp"` thay vì giữ là màn riêng trong thanh điều hướng.
+  - Lượt B (`app-b`): Có, màn `"Đặt phòng"` giữ nguyên chức năng đặt phòng, chặn trùng giờ (HTTP 409) và còn nhận phòng/ngày chọn sẵn từ nút `"Đặt phòng này"`.
+- **Agent thêm gì không được yêu cầu:**
+  - Lượt A (`app-a`): Tự ý thêm ô nhập `"Người dùng"` ở góc trên phải để đổi `owner`, và tự thiết kế `DELETE /api/bookings/:id` xóa cứng dữ liệu.
+  - Lượt B (`app-b`): Không thêm tính năng thừa ngoài quy ước; chỉ bổ sung thêm cột `status`/`cancelled_at` ở backend để phục vụ đúng yêu cầu giữ lại lịch đã hủy.
+
+## Kết luận (3–5 dòng)
+
+- **Số quyết định đạt:** Lượt A **3 / 12**, Lượt B **12 / 12**.
+- **Quyết định agent không thể tự đoán:** Màu thương hiệu `#b3121b`, dạng ngày `DD/MM/YYYY` và giờ `09:00–10:00`, hủy mềm giữ lại bản ghi để cuối tháng đếm thay vì `DELETE`, bắt buộc xác nhận lại trước khi hủy, và bố cục 3 tab thanh điều hướng trên cùng kèm nhãn trạng thái `"Đã đặt"` / `"Đã hủy"`.
+- **Dòng đã ghi trong `AGENTS.md` mà agent vẫn làm khác, và đã xử lý ra sao:** Ở Lượt B, agent bám sát đủ cả 12/12 quyết định trong `AGENTS.md` và 2 ảnh `docs/design/`; chỉ có một điểm nhỏ ở `BookingForm.jsx` (`Ngày ({formatDate(form.date)})` vẫn tự động hiển thị định dạng `DD/MM/YYYY` bên cạnh ô `<input type="date">`, an toàn khi `form.date` rỗng nhờ kiểm tra trong `formatDate`), đã thử đầy đủ luồng đặt phòng, hủy xác nhận, tải lại trang và đặt lại phòng đều hoạt động chính xác.
